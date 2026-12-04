@@ -292,7 +292,16 @@ def start_server(graph=None, app=None, port: int = 0, log_level: str = "warning"
         timeout_graceful_shutdown=5,
     )
     server = uvicorn.Server(config)
-    thread = threading.Thread(target=server.run, daemon=True)
+    exc_box: dict = {}
+
+    def _run() -> None:
+        try:
+            server.run()
+        except BaseException as e:  # noqa: BLE001 — передаём ошибку в _wait_ready
+            exc_box["exc"] = e
+            raise
+
+    thread = threading.Thread(target=_run, daemon=True)
     thread.start()
     url = f"http://127.0.0.1:{chosen}"
     try:
@@ -300,6 +309,9 @@ def start_server(graph=None, app=None, port: int = 0, log_level: str = "warning"
     except Exception:
         server.should_exit = True
         thread.join(5)
+        exc = exc_box.get("exc")
+        if exc is not None:
+            raise RuntimeError(f"Server failed to start at {url}: {exc!r}") from exc
         raise
     # Check for EADDRINUSE: uvicorn swallows the error into the log and the thread dies.
     if not thread.is_alive():
