@@ -577,6 +577,7 @@ def test_undo_directed_graph():
     assert store.graph.has_edge("a", "b")
     assert store.graph.is_directed()
 
+
 def test_add_node_with_hyperedge_flag(store):
     payload = store.add_node("h", "H", hyperedge=True)
     node = next(n for n in payload["nodes"] if n["id"] == "h")

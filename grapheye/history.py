@@ -44,9 +44,7 @@ def _edge_key(graph: nx.Graph, source: Hashable, target: Hashable, key: Hashable
     return key
 
 
-def incident_edges(
-    graph: nx.Graph, node: Hashable
-) -> list[tuple[Hashable, Hashable, Hashable | None, dict]]:
+def incident_edges(graph: nx.Graph, node: Hashable) -> list[tuple[Hashable, Hashable, Hashable | None, dict]]:
     """All edges incident to a node, including incoming edges for a DiGraph.
 
     For a DiGraph, ``g.edges(node)`` returns only outgoing edges, so incoming
@@ -56,9 +54,7 @@ def incident_edges(
     multi = graph.is_multigraph()
     if graph.is_directed():
         if multi:
-            rows = list(graph.in_edges(node, keys=True, data=True)) + list(
-                graph.out_edges(node, keys=True, data=True)
-            )
+            rows = list(graph.in_edges(node, keys=True, data=True)) + list(graph.out_edges(node, keys=True, data=True))
         else:
             rows = list(graph.in_edges(node, data=True)) + list(graph.out_edges(node, data=True))
     elif multi:

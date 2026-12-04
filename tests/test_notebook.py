@@ -84,9 +84,7 @@ def test_show_displays_iframe(monkeypatch):
 
 
 def test_image_state_merges_settings():
-    state = _image_state(
-        {"theme": "light", "showWeights": True, "curveLinks": True, "showLabels": False}
-    )
+    state = _image_state({"theme": "light", "showWeights": True, "curveLinks": True, "showLabels": False})
     assert state == {
         "settings": {
             "theme": "light",
@@ -97,12 +95,8 @@ def test_image_state_merges_settings():
         }
     }
     assert _image_state({"theme": "dark"}) == {"settings": {"theme": "dark"}}
-    assert _image_state({"preset": "beauty"}) == {
-        "settings": {"preset": "beauty", "light": True, "bloom": True}
-    }
-    assert _image_state({"preset": "simple", "light": True}) == {
-        "settings": {"preset": "simple", "light": True, "bloom": False}
-    }
+    assert _image_state({"preset": "beauty"}) == {"settings": {"preset": "beauty", "light": True, "bloom": True}}
+    assert _image_state({"preset": "simple", "light": True}) == {"settings": {"preset": "simple", "light": True, "bloom": False}}
     assert _image_state(None) is None
     with pytest.raises(ValueError):
         _image_state({"theme": "blue"})

@@ -123,11 +123,7 @@ def create_router(store: GraphStore, hub: RevisionHub, app=None) -> APIRouter:
 
     @router.post("/api/graph/edges/bulk", response_model=GraphPayload, summary="Add several edges in one edit")
     def add_edges(body: EdgesBulkIn) -> dict:
-        return publish(
-            store.add_edges(
-                [(edge.source, edge.target, edge.weight, edge.attrs, edge.key) for edge in body.edges]
-            )
-        )
+        return publish(store.add_edges([(edge.source, edge.target, edge.weight, edge.attrs, edge.key) for edge in body.edges]))
 
     @router.post("/api/graph/edges/bulk-delete", response_model=GraphPayload, summary="Delete several edges in one edit")
     def bulk_delete_edges(body: EdgesBulkIn) -> dict:
@@ -142,9 +138,7 @@ def create_router(store: GraphStore, hub: RevisionHub, app=None) -> APIRouter:
 
     @router.post("/api/graph/edges/bulk-update", response_model=GraphPayload, summary="Update several edges in one edit")
     def bulk_update_edges(body: EdgeBulkUpdate) -> dict:
-        payload, changed = store.update_edges(
-            [(edge.source, edge.target, edge.key) for edge in body.edges], body.attrs
-        )
+        payload, changed = store.update_edges([(edge.source, edge.target, edge.key) for edge in body.edges], body.attrs)
         if changed:
             hub.broadcast(payload.get("revision"))
         return payload
@@ -168,9 +162,7 @@ def create_router(store: GraphStore, hub: RevisionHub, app=None) -> APIRouter:
     @router.post("/api/graph/convert", response_model=GraphPayload, summary="Convert to another graph type")
     def convert_graph(body: ConvertIn) -> dict:
         if body.directed is None and body.multigraph is None:
-            raise HTTPException(
-                status_code=400, detail="Nothing to convert: specify directed and/or multigraph"
-            )
+            raise HTTPException(status_code=400, detail="Nothing to convert: specify directed and/or multigraph")
         payload = publish(store.convert_to(body.directed, body.multigraph))
         if app is not None:
             app.state.graph = store.graph

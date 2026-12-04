@@ -206,4 +206,3 @@ def test_auto_key_avoids_string_collision_with_explicit_key():
     payload = store.add_edge("a", "b")
     assert [link["key"] for link in payload["links"]] == ["0", "1"]
     assert sorted(graph["a"]["b"], key=str) == sorted(["0", 1], key=str)
-

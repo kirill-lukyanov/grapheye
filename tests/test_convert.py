@@ -107,8 +107,6 @@ def test_import_convert_true_converts_type():
     client = TestClient(create_app(nx.Graph()))
     r = client.post("/api/graph/import", json={"filename": "g.graphml", "content": content})
     assert r.status_code == 400
-    r = client.post(
-        "/api/graph/import", json={"filename": "g.graphml", "content": content, "convert": True}
-    )
+    r = client.post("/api/graph/import", json={"filename": "g.graphml", "content": content, "convert": True})
     assert r.status_code == 200, r.text
     assert r.json()["directed"] is False

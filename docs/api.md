@@ -119,9 +119,9 @@ undo/redo, and serialization to a frontend payload.
 ```python
 from grapheye import GraphStore
 
-store = GraphStore(G)          # pass G or create empty: GraphStore()
-store.add_node("a", "Alice")   # -> payload
-store.payload()                # -> dict for the frontend
+store = GraphStore(G)  # pass G or create empty: GraphStore()
+store.add_node("a", "Alice")  # -> payload
+store.payload()  # -> dict for the frontend
 ```
 
 The graph type is preserved: pass `nx.MultiGraph()`/`nx.MultiDiGraph()` to
@@ -191,7 +191,7 @@ G = nx.Graph()
 G.add_edge("alice", "bob")
 G.add_edge("alice", "carol")
 
-show(G)                                    # iframe with the graph right in the cell
+show(G)  # iframe with the graph right in the cell
 # show(G, height=700)                      # iframe height
 # show(app=create_app(G))                  # ready-made app
 # server = show(G); server.should_exit = True   # stop

@@ -283,7 +283,11 @@ def start_server(graph=None, app=None, port: int = 0, log_level: str = "warning"
     else:
         chosen = _free_port()
     config = uvicorn.Config(
-        app, host="127.0.0.1", port=chosen, log_level=log_level, access_log=False,
+        app,
+        host="127.0.0.1",
+        port=chosen,
+        log_level=log_level,
+        access_log=False,
         # Backstop: stop() must not hang on lingering SSE connections.
         timeout_graceful_shutdown=5,
     )
@@ -387,8 +391,7 @@ def _capture_png(
         from playwright.sync_api import sync_playwright
     except ImportError as e:
         raise RuntimeError(
-            'show_image() requires playwright: pip install "grapheye[image]" && '
-            "python -m playwright install chromium"
+            'show_image() requires playwright: pip install "grapheye[image]" && python -m playwright install chromium'
         ) from e
 
     result: dict[str, Any] = {}
@@ -436,9 +439,7 @@ def _capture_png(
                         page.evaluate(_FIT_JS, {"mode": mode, "pad": pad})
                     page.add_style_tag(content=_IMAGE_CSS)
                     page.evaluate("() => document.fonts && document.fonts.ready")
-                    page.evaluate(
-                        "() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
-                    )
+                    page.evaluate("() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                     page.wait_for_timeout(int(wait * 1000))
                     result["png"] = page.screenshot()
                 finally:
@@ -455,9 +456,7 @@ def _capture_png(
     if error is not None:
         message = str(error)
         if "Executable doesn't exist" in message or "playwright install" in message:
-            raise RuntimeError(
-                "Chromium for Playwright was not found. Install it: python -m playwright install chromium"
-            ) from error
+            raise RuntimeError("Chromium for Playwright was not found. Install it: python -m playwright install chromium") from error
         raise RuntimeError(f"Failed to capture PNG: {message}") from error
     png = result.get("png")
     if not png:
@@ -526,11 +525,7 @@ def show_image(
         state = _image_state(settings)
         init_script = None
         if state is not None:
-            init_script = (
-                "localStorage.setItem('grapheye.state.v1', JSON.stringify("
-                + json.dumps(state, ensure_ascii=False)
-                + "));"
-            )
+            init_script = "localStorage.setItem('grapheye.state.v1', JSON.stringify(" + json.dumps(state, ensure_ascii=False) + "));"
         png = _capture_png(
             page_url,
             width=int(width),

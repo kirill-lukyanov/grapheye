@@ -114,10 +114,7 @@ def _read_graph(path: str, allow_pickle: bool):
             return nx.read_gml(path)
         if low.endswith((".gpickle", ".pkl")):
             if not allow_pickle:
-                sys.exit(
-                    f"File {path}: loading pickle executes code. "
-                    "For trusted files, run with --allow-pickle."
-                )
+                sys.exit(f"File {path}: loading pickle executes code. For trusted files, run with --allow-pickle.")
             with open(path, "rb") as f:
                 obj = pickle.load(f)
             if not isinstance(obj, nx.Graph):

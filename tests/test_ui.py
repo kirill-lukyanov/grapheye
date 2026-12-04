@@ -403,9 +403,7 @@ def test_ui_edge_label_from_dialog_and_inspector(page, server):
     page.keyboard.press("e")
     expect(page.locator("#edge-modal")).to_be_visible()
     expect(page.locator("#edge-type")).to_have_value("undirected")
-    types = page.evaluate(
-        "() => [...document.querySelectorAll('#edge-type option')].filter(o => !o.hidden).map(o => o.value)"
-    )
+    types = page.evaluate("() => [...document.querySelectorAll('#edge-type option')].filter(o => !o.hidden).map(o => o.value)")
     assert types == ["undirected", "hyper"], types
     page.fill("#edge-label", "uses")
     page.fill("#edge-weight", "3")
@@ -465,9 +463,7 @@ def test_ui_single_node_hyperedge_via_dialog(page, server):
     page.mouse.click(pt["x"], pt["y"])
     page.keyboard.press("e")
     expect(page.locator("#edge-modal")).to_be_visible()
-    types = page.evaluate(
-        "() => [...document.querySelectorAll('#edge-type option')].filter(o => !o.hidden).map(o => o.value)"
-    )
+    types = page.evaluate("() => [...document.querySelectorAll('#edge-type option')].filter(o => !o.hidden).map(o => o.value)")
     assert types == ["loop", "hyper"], types
     page.select_option("#edge-type", "hyper")
     expect(page.locator("#edge-ok")).to_be_enabled()
@@ -510,9 +506,7 @@ def test_ui_directed_graph_has_only_directed_edge_types(page, directed_server):
     page.keyboard.press("Escape")
     page.keyboard.press("e")
     expect(page.locator("#edge-type")).to_have_value("directed")
-    types = page.evaluate(
-        "() => [...document.querySelectorAll('#edge-type option')].filter(o => !o.hidden).map(o => o.value)"
-    )
+    types = page.evaluate("() => [...document.querySelectorAll('#edge-type option')].filter(o => !o.hidden).map(o => o.value)")
     assert types == ["directed", "bidirected", "hyper"], types
 
 
@@ -1130,19 +1124,16 @@ def test_ui_structure_change_keeps_positions(page, server):
     # wait_for_function опрашивается по RAF — срабатывает через ~кадр после refresh:
     # телепорт (если он есть) уже применён синхронно внутри graphData,
     # а честное физическое движение за пару кадров — единицы.
-    page.wait_for_function(
-        "() => window.__graphEye.getView3d().nodes.some(n => n.id === 'anchor')", timeout=8000
-    )
+    page.wait_for_function("() => window.__graphEye.getView3d().nodes.some(n => n.id === 'anchor')", timeout=8000)
     assert _max_move(pos0, _all_pos_3d(page)) < 10, "узлы телепортировало при добавлении узла"
     pos1 = _all_pos_3d(page)
     req = urllib.request.Request(
-        BASE + "/api/graph/nodes/anchor", method="DELETE",
+        BASE + "/api/graph/nodes/anchor",
+        method="DELETE",
     )
     with urllib.request.urlopen(req, timeout=5):
         pass
-    page.wait_for_function(
-        "() => !window.__graphEye.getView3d().nodes.some(n => n.id === 'anchor')", timeout=8000
-    )
+    page.wait_for_function("() => !window.__graphEye.getView3d().nodes.some(n => n.id === 'anchor')", timeout=8000)
     assert _max_move(pos1, _all_pos_3d(page)) < 10, "узлы телепортировало при удалении узла"
 
 
@@ -1340,9 +1331,7 @@ def test_ui_select_isolated_node_3d_highlight(page, server):
     )
     with urllib.request.urlopen(req, timeout=5):
         pass
-    page.wait_for_function(
-        "() => window.__graphEye.getView3d().nodes.some(n => n.id === 'isohl')", timeout=8000
-    )
+    page.wait_for_function("() => window.__graphEye.getView3d().nodes.some(n => n.id === 'isohl')", timeout=8000)
     page.wait_for_timeout(800)
     _hide_overlays(page)
     pt = _node_xy(page, "isohl")
@@ -1568,16 +1557,22 @@ def test_ui_directed_arrows(page, directed_server):
     _ensure_mode(page, "3D")
     _settle(page, "a")
     assert page.evaluate("() => window.__graphEye.getData().directed") is True
-    assert page.evaluate(
-        "() => { const l = window.__graphEye.getView3d().links[0]; return window.__graphEye.Graph3.linkDirectionalArrowLength()(l); }"
-    ) == 5
+    assert (
+        page.evaluate(
+            "() => { const l = window.__graphEye.getView3d().links[0]; return window.__graphEye.Graph3.linkDirectionalArrowLength()(l); }"
+        )
+        == 5
+    )
     has_arrows = page.evaluate("() => window.__graphEye.getView3d().links.every(l => !!l.__arrowObj)")
     assert has_arrows, "нет объектов стрелок в 3D"
     page.click("#btn-mode")
     page.wait_for_function("() => window.__graphEye.getView2d().links.length > 0", timeout=5000)
-    assert page.evaluate(
-        "() => { const l = window.__graphEye.getView2d().links[0]; return window.__graphEye.Graph2.linkDirectionalArrowLength()(l); }"
-    ) == 5
+    assert (
+        page.evaluate(
+            "() => { const l = window.__graphEye.getView2d().links[0]; return window.__graphEye.Graph2.linkDirectionalArrowLength()(l); }"
+        )
+        == 5
+    )
 
 
 def test_ui_directed_reverse_links_are_distinct(page, directed_server):
@@ -2235,9 +2230,9 @@ def test_ui_graph_tab_weight_histogram(page, server):
     page.click("#tab-graph")
     hist = page.locator("#panel-graph .graph-hist[aria-label='Гистограмма весов']")
     expect(hist).to_be_visible()
-    assert page.evaluate(
-        "() => document.querySelectorAll(\"#panel-graph .graph-hist[aria-label='Гистограмма весов'] .graph-bar\").length"
-    ) > 0
+    assert (
+        page.evaluate("() => document.querySelectorAll(\"#panel-graph .graph-hist[aria-label='Гистограмма весов'] .graph-bar\").length") > 0
+    )
     first_title = hist.locator(".graph-bar").first.get_attribute("title")
     assert first_title and first_title.startswith("вес "), first_title
 
@@ -2268,9 +2263,7 @@ def test_ui_import_replaces_graph(page, server, tmp_path):
     path = tmp_path / "import.graphml"
     nx.write_graphml(g, str(path))
     page.locator("#import-file").set_input_files(str(path))
-    page.wait_for_function(
-        "() => window.__graphEye.getData().nodes.some(n => n.id === 'imp-a')", timeout=10000
-    )
+    page.wait_for_function("() => window.__graphEye.getData().nodes.some(n => n.id === 'imp-a')", timeout=10000)
     assert page.evaluate("() => window.__graphEye.getData().nodes.length") == 2
     expect(page.locator("#toast")).to_contain_text("Import: 2 nodes, 1 edges")
 
@@ -2332,10 +2325,7 @@ def test_ui_context_menu_on_node(page, server):
 
 def test_ui_hotkeys_work_in_russian_layout(page, server):
     _open(page)
-    page.evaluate(
-        "() => window.dispatchEvent(new KeyboardEvent('keydown', "
-        "{ key: 'ф', code: 'KeyA', bubbles: true, cancelable: true }))"
-    )
+    page.evaluate("() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ф', code: 'KeyA', bubbles: true, cancelable: true }))")
     expect(page.locator("#modal")).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.locator("#modal")).to_be_hidden()
@@ -2468,9 +2458,7 @@ def test_ui_group_order_and_legend_color(page, server):
     panel_names = page.evaluate(
         "() => [...document.querySelectorAll('#panel-graph [data-graph-group]')].map((el) => el.dataset.graphGroup)"
     )
-    legend_names = page.evaluate(
-        "() => [...document.querySelectorAll('#group-legend .legend-row')].map((el) => el.dataset.legendGroup)"
-    )
+    legend_names = page.evaluate("() => [...document.querySelectorAll('#group-legend .legend-row')].map((el) => el.dataset.legendGroup)")
     assert panel_names and legend_names
     group = legend_names[0]
     assert group in panel_names
@@ -2480,9 +2468,7 @@ def test_ui_group_order_and_legend_color(page, server):
     page.locator(f'#panel-graph [data-graph-group="{group}"] [data-group-move="1"]').click()
     order = page.evaluate("() => window.__graphEye.getSettings().groupOrder")
     assert order.index(group) == panel_index + 1
-    new_legend = page.evaluate(
-        "() => [...document.querySelectorAll('#group-legend .legend-row')].map((el) => el.dataset.legendGroup)"
-    )
+    new_legend = page.evaluate("() => [...document.querySelectorAll('#group-legend .legend-row')].map((el) => el.dataset.legendGroup)")
     if next_group in new_legend:
         assert new_legend.index(group) == new_legend.index(next_group) + 1
 
@@ -3189,10 +3175,7 @@ def test_ui_spiral_layout_matches_networkx(page, server):
 
     actual = normalize(positions)
     want = normalize(expected)
-    error = max(
-        math.hypot(actual[key][0] - want[key][0], actual[key][1] - want[key][1])
-        for key in want
-    )
+    error = max(math.hypot(actual[key][0] - want[key][0], actual[key][1] - want[key][1]) for key in want)
     assert error < 1e-6, error
 
 
@@ -3418,6 +3401,7 @@ def test_ui_layout_moves_frozen_nodes(page, server):
     )
     assert synced
 
+
 def test_ui_clear_positions_unlocks_local_layout(page, server):
     """«Сбросить позиции» убирает x/y/z: узлы, закреплённые серверной
     раскладкой, снова участвуют в локальной."""
@@ -3479,18 +3463,11 @@ def test_ui_layout_animates_with_reduced_motion(page, server):
     page.click("#btn-layout")
     page.click('#layout-menu button[data-layout="grid"]')
     page.wait_for_timeout(900)
-    data = page.evaluate(
-        "() => { clearInterval(window.__motionTimer); return [window.__motionStart, window.__motion]; }"
-    )
+    data = page.evaluate("() => { clearInterval(window.__motionTimer); return [window.__motionStart, window.__motion]; }")
     start, samples = data
     end = samples[-1]
     assert math.hypot(end[0] - start[0], end[1] - start[1]) > 5
-    intermediate = [
-        p
-        for p in samples
-        if math.hypot(p[0] - start[0], p[1] - start[1]) > 1
-        and math.hypot(p[0] - end[0], p[1] - end[1]) > 1
-    ]
+    intermediate = [p for p in samples if math.hypot(p[0] - start[0], p[1] - start[1]) > 1 and math.hypot(p[0] - end[0], p[1] - end[1]) > 1]
     assert len(intermediate) >= 3
 
 
@@ -3521,21 +3498,14 @@ def test_ui_server_layout_animates_pinned_node(page, server):
     page.click("#btn-layout")
     page.click('#layout-menu button[data-layout="spring"]')
     page.wait_for_timeout(4500)
-    samples = page.evaluate(
-        "() => { clearInterval(window.__layoutSampler); return window.__layoutSamples; }"
-    )
+    samples = page.evaluate("() => { clearInterval(window.__layoutSampler); return window.__layoutSamples; }")
     assert len(samples) > 20
     # Меш не должен уезжать к финалу раньше данных (телепорт).
     assert max(math.hypot(x - mx, y - my) for x, y, mx, my in samples) < 5
     # Узел с кодом-позицией тоже анимируется, а не прыгает из (500, 500)
     # сразу в финал: должны быть промежуточные кадры.
     final_x, final_y = samples[-1][0], samples[-1][1]
-    intermediate = [
-        s
-        for s in samples
-        if math.hypot(s[0] - 500, s[1] - 500) > 1
-        and math.hypot(s[0] - final_x, s[1] - final_y) > 1
-    ]
+    intermediate = [s for s in samples if math.hypot(s[0] - 500, s[1] - 500) > 1 and math.hypot(s[0] - final_x, s[1] - final_y) > 1]
     assert len(intermediate) >= 3
 
 
@@ -3624,6 +3594,7 @@ def test_ui_2d_zoom_stable_on_structural_edits(page, centered_server):
     _assert_close(after_del["c"]["x"], before["c"]["x"], 1e-6)
     _assert_close(after_del["c"]["y"], before["c"]["y"], 1e-6)
 
+
 def test_ui_smooth_zoom_2d(page, server):
     _open(page)
     page.click("#btn-mode")
@@ -3668,11 +3639,7 @@ def _positions_3d(page):
 
 def _max_shift(before, after):
     return max(
-        (
-            sum((after[node_id][i] - pos[i]) ** 2 for i in range(3)) ** 0.5
-            for node_id, pos in before.items()
-            if node_id in after
-        ),
+        (sum((after[node_id][i] - pos[i]) ** 2 for i in range(3)) ** 0.5 for node_id, pos in before.items() if node_id in after),
         default=0,
     )
 
@@ -3705,7 +3672,6 @@ def test_ui_structural_edit_settles_gently(page, server):
     assert 0 <= shift < 15, shift
 
 
-
 def test_ui_multigraph_parallel_edges_have_distinct_keys(page, multigraph_server):
     _open(page, "a")
     page.wait_for_function("() => window.__graphEye.getView3d().links.length === 2", timeout=10000)
@@ -3735,9 +3701,7 @@ def test_ui_multigraph_parallel_edges_have_distinct_keys(page, multigraph_server
         )""",
         timeout=5000,
     )
-    assert page.evaluate(
-        """() => window.__graphEye.getData().links.find((l) => l.key === '0').attrs.weight"""
-    ) == 1
+    assert page.evaluate("""() => window.__graphEye.getData().links.find((l) => l.key === '0').attrs.weight""") == 1
 
     page.click("#tab-graph")
     page.keyboard.press("Delete")

@@ -294,9 +294,7 @@ class GraphStore:
             g.graph.update(graph.graph)
             g.add_nodes_from(graph.nodes(data=True))
             if g.is_multigraph():
-                g.add_edges_from(
-                    (u, v, key, data) for u, v, key, data in graph.edges(keys=True, data=True)
-                )
+                g.add_edges_from((u, v, key, data) for u, v, key, data in graph.edges(keys=True, data=True))
             else:
                 g.add_edges_from(graph.edges(data=True))
             self._undo.clear()
@@ -708,10 +706,7 @@ class GraphStore:
                 if key not in seen:
                     seen.add(key)
                     uniq_resolved.append(key)
-            snapshots = tuple(
-                NodeSnapshot(key, dict(g.nodes[key]), tuple(incident_edges(g, key)))
-                for key in uniq_resolved
-            )
+            snapshots = tuple(NodeSnapshot(key, dict(g.nodes[key]), tuple(incident_edges(g, key))) for key in uniq_resolved)
             RemoveNodesOp(tuple(uniq_resolved)).apply(g)
             self._record(RestoreNodesOp(snapshots), RemoveNodesOp(tuple(uniq_resolved)))
             self._invalidate_index()
@@ -786,13 +781,10 @@ class GraphStore:
         pending = {
             candidate
             for su, sv, candidate in (reserved or ())
-            if candidate is not None
-            and ((su, sv) if g.is_directed() else frozenset((su, sv))) == pair
+            if candidate is not None and ((su, sv) if g.is_directed() else frozenset((su, sv))) == pair
         }
         if key is not None:
-            if key in edges or key in pending or any(
-                str(candidate) == str(key) for candidate in (*edges, *pending)
-            ):
+            if key in edges or key in pending or any(str(candidate) == str(key) for candidate in (*edges, *pending)):
                 raise HTTPException(status_code=409, detail="An edge with this key already exists")
             return key
         # networkx picks the first free non-negative int; repeat that to know
@@ -1138,8 +1130,7 @@ class GraphStore:
             if invalid:
                 raise HTTPException(
                     status_code=400,
-                    detail=f"Invalid coordinates for: {', '.join(invalid)} "
-                    "(expected [x, y] or [x, y, z] with finite numbers)",
+                    detail=f"Invalid coordinates for: {', '.join(invalid)} (expected [x, y] or [x, y, z] with finite numbers)",
                 )
             if not resolved:
                 raise HTTPException(status_code=400, detail="Position list is empty")

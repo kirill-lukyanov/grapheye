@@ -157,15 +157,11 @@ def test_edge_attrs_patch_and_undo(client):
     client.post("/api/graph/edges", json={"source": "e1", "target": "Obsidian"})
     r = client.put("/api/graph/edges", json={"source": "e1", "target": "Obsidian", "attrs": {"weight": 7}})
     assert r.status_code == 200
-    link = next(
-        l for l in r.json()["links"] if {l["source"], l["target"]} == {"e1", "Obsidian"}
-    )
+    link = next(l for l in r.json()["links"] if {l["source"], l["target"]} == {"e1", "Obsidian"})
     assert link["attrs"]["weight"] == 7
 
     r = client.post("/api/graph/undo")
-    link = next(
-        l for l in r.json()["links"] if {l["source"], l["target"]} == {"e1", "Obsidian"}
-    )
+    link = next(l for l in r.json()["links"] if {l["source"], l["target"]} == {"e1", "Obsidian"})
     assert "weight" not in link["attrs"]
 
     assert client.put("/api/graph/edges", json={"source": "e1", "target": "ghost", "attrs": {"weight": 1}}).status_code == 404
@@ -376,6 +372,7 @@ def test_events_stream_broadcasts_on_mutation():
     finally:
         server.should_exit = True
 
+
 def test_hyperedge_crud_via_api(client):
     client.post("/api/graph/nodes", json={"id": "m1", "label": "M1"})
     client.post("/api/graph/nodes", json={"id": "m2", "label": "M2"})
@@ -417,9 +414,7 @@ def test_nested_hyperedge_via_api(client):
     assert client.post("/api/graph/hyperedges", json={"id": "h1", "members": ["m1", "m2"]}).status_code == 200
     r = client.post("/api/graph/hyperedges", json={"id": "h2", "members": ["h1", "m3"]})
     assert r.status_code == 200
-    assert any(
-        {link["source"], link["target"]} == {"h1", "h2"} for link in r.json()["links"]
-    )
+    assert any({link["source"], link["target"]} == {"h1", "h2"} for link in r.json()["links"])
     stats = client.get("/api/graph/stats").json()
     assert stats["hyper"] is True
     assert stats["nested"] is True
