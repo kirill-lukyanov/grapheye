@@ -27,13 +27,20 @@ def _stop(server, page) -> None:
 
 
 @pytest.fixture
-def server(request, page):
+def server(request):
     server, url = start_server(app=create_app(demo_graph()))
     _bind_base_url(request, url)
     try:
         yield server
     finally:
-        _stop(server, page)
+        # UI-тесты держат SSE открытым в браузере: уводим уже созданную
+        # страницу, чтобы не ждать graceful shutdown. Integration-тесты
+        # браузера не используют — останавливаем сразу, без запуска Chromium.
+        page = request.node.funcargs.get("page", None)
+        if page is not None:
+            _stop(server, page)
+        else:
+            stop_server(server)
 
 
 @pytest.fixture
