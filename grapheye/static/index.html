@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GraphEye</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="graph3d"></div>
+  <div id="graph2d"></div>
+
+  <div id="empty-state" class="empty-state hidden">
+    <svg class="empty-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="14" r="4"></circle>
+      <circle cx="36" cy="12" r="3.5"></circle>
+      <circle cx="26" cy="26" r="5"></circle>
+      <circle cx="14" cy="38" r="3.5"></circle>
+      <circle cx="37" cy="34" r="4"></circle>
+      <path d="M15.5 16.5 22 23M32.8 14.3 28.5 22M22 29.5 16.5 35M30.5 27.5 34 31.5"></path>
+    </svg>
+    <div class="empty-title">Graph is empty</div>
+    <p class="empty-text">Create the first node or press <kbd>A</kbd></p>
+    <button id="empty-add" type="button">Create node</button>
+  </div>
+
+  <div id="canvas-dock" class="canvas-dock">
+    <aside id="group-legend" class="canvas-card hidden" aria-label="Node groups">
+      <button id="group-legend-toggle" class="canvas-card-head" type="button" aria-expanded="true" aria-controls="group-legend-list">
+        <span class="canvas-card-title">Groups</span>
+        <span id="group-legend-count" class="canvas-count">0</span>
+        <span class="legend-caret" aria-hidden="true"></span>
+      </button>
+      <div id="group-legend-list" class="legend-list"></div>
+    </aside>
+    <div class="zoom-cluster" role="group" aria-label="Graph zoom">
+      <button id="canvas-zoom-out" class="canvas-btn" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="canvas-zoom-in" class="canvas-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="canvas-zoom-fit" class="canvas-btn canvas-btn--icon" type="button" title="Fit graph to screen" aria-label="Fit graph to screen"></button>
+      <button id="canvas-zoom-reset" class="canvas-btn canvas-btn--icon" type="button" title="Reset camera" aria-label="Reset camera"></button>
+    </div>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="GraphEye toolbar">
+    <div class="tool-group tool-group--views">
+      <button id="btn-mode" title="Currently 2D. Click to switch to 3D">2D</button>
+      <button id="btn-viewmode" title="Currently: Graph. Click to show as hypergraph">Graph</button>
+    </div>
+    <span class="sep"></span>
+    <div class="tool-group">
+      <button id="btn-shake" class="icon-btn" title="Shake" aria-label="Shake"></button>
+    </div>
+    <span class="sep"></span>
+    <div class="tool-group">
+      <span class="menu-wrap">
+        <button id="btn-layout" class="has-caret" title="Arrange nodes by a rule in one click (physics turns off)">Layout</button>
+        <span id="layout-menu" class="menu hidden">
+          <span class="menu-cap">Local</span>
+          <button data-layout="circle">Circle<span class="layout-dim dim-2d">2D</span></button>
+          <button data-layout="grid">Grid<span class="layout-dim dim-2d">2D</span></button>
+          <button data-layout="hierarchy" title="BFS layers top-down from the selected node (or the most connected one)">Hierarchy<span class="layout-dim dim-2d">2D</span></button>
+          <button data-layout="byGroup" title="Columns by the group attribute; column order is set in the legend or in &quot;Graph → Groups&quot;">By group<span class="layout-dim dim-2d">2D</span></button>
+          <button data-layout="sphere" title="Fibonacci sphere (a circle in 2D)">Sphere<span class="layout-dim dim-3d">3D</span></button>
+          <button data-layout="spiral">Spiral<span class="layout-dim dim-2d">2D</span></button>
+          <span class="menu-cap">NetworkX (from server)</span>
+          <button data-layout="spring">Spring<span class="layout-dim dim-3d">3D</span></button>
+          <button data-layout="kamada_kawai">Kamada-Kawai<span class="layout-dim dim-3d">3D</span></button>
+          <button data-layout="spectral" title="Computed in 2D in 2D mode, in 3D in 3D mode">Spectral<span class="layout-dim dim-3d">3D</span></button>
+          <button data-layout="shell" title="Concentric BFS shells from the most connected node">Shells<span class="layout-dim dim-2d">2D</span></button>
+          <button data-layout="planar">Planar<span class="layout-dim dim-2d">2D</span></button>
+          <span class="menu-sep"></span>
+          <label class="menu-check" title="Apply the layout and reset positions only to selected nodes"><input id="layout-only-selected" type="checkbox"> Only selected</label>
+          <button id="btn-save-pos" title="Write current positions to x/y/z in the graph (Python)">Positions to code</button>
+          <button id="btn-clear-pos" title="Remove x/y/z from nodes (one undo) so local layouts move all nodes">Reset positions</button>
+        </span>
+      </span>
+      <button id="btn-import" title="Import graph from file (.graphml, .gexf, .gml, .json)">Import</button>
+      <input id="import-file" type="file" accept=".graphml,.gexf,.gml,.json" class="file-input-hidden" tabindex="-1" aria-hidden="true">
+      <span class="menu-wrap">
+        <button id="btn-export" class="has-caret" title="Export graph">Export</button>
+        <span id="export-menu" class="menu hidden">
+          <button data-export="graphml">GraphML</button>
+          <button data-export="gexf">GEXF</button>
+          <button data-export="gml">GML</button>
+          <button data-export="json">JSON</button>
+          <button data-export="csv">CSV (ZIP)</button>
+          <span class="menu-sep"></span>
+          <button data-export="png">PNG — current view</button>
+        </span>
+      </span>
+    </div>
+    <span class="sep"></span>
+    <div class="tool-group">
+      <button id="btn-undo" class="icon-btn" disabled title="Undo the last edit (Ctrl+Z)" aria-label="Undo"></button>
+      <button id="btn-redo" class="icon-btn" disabled title="Redo an undone edit (Ctrl+Y)" aria-label="Redo"></button>
+    </div>
+    <span class="sep"></span>
+    <button id="btn-sidebar" class="icon-btn toolbar-toggle" title="Show/hide inspector, settings and help" aria-label="Show or hide panel" aria-pressed="true"></button>
+  </div>
+
+  <div id="brand" role="img" aria-label="GraphEye">
+    <img class="brand-logo brand-logo--dark" src="/static/logo_dark.svg" alt="" aria-hidden="true" width="630" height="461" draggable="false">
+    <img class="brand-logo brand-logo--light" src="/static/logo_light.svg" alt="" aria-hidden="true" width="630" height="461" draggable="false">
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript><div style="padding:16px">GraphEye requires JavaScript to be enabled.</div></noscript>
+
+  <div id="context-menu" class="context-menu hidden" role="menu" aria-label="Graph actions">
+    <button id="ctx-add" role="menuitem">Create node <kbd>A</kbd></button>
+    <button id="ctx-edge" role="menuitem">Create edge <kbd>E</kbd></button>
+    <div id="ctx-node-actions" class="ctx-group hidden">
+      <button id="ctx-loop" role="menuitem">Create loop</button>
+      <button id="ctx-hyper" role="menuitem">Create hyperedge</button>
+      <button id="ctx-freeze" role="menuitem">Freeze <kbd>F</kbd></button>
+    </div>
+    <div id="ctx-two-actions" class="ctx-group hidden">
+      <button id="ctx-edge-dir" role="menuitem">Create → edge</button>
+      <button id="ctx-edge-bi" role="menuitem">Create ↔ edge</button>
+      <button id="ctx-edge-undir" role="menuitem">Create — edge</button>
+    </div>
+    <div id="ctx-triple-actions" class="ctx-group hidden">
+      <button id="ctx-clique" role="menuitem">Create clique</button>
+      <button id="ctx-star" role="menuitem">Create star</button>
+      <button id="ctx-cycle" role="menuitem">Create cycle</button>
+      <button id="ctx-chain" role="menuitem">Create chain</button>
+    </div>
+    <div class="menu-sep"></div>
+    <button id="ctx-del-edges" class="danger" role="menuitem">Delete edges between nodes</button>
+    <button id="ctx-del" class="danger" role="menuitem">Delete <kbd>Del</kbd></button>
+  </div>
+
+  <aside id="sidebar" class="sidebar" aria-label="GraphEye sidebar">
+    <div class="sidebar-head">
+      <div class="tab-list" role="tablist" aria-label="Panels">
+        <button id="tab-inspector" class="tab active" role="tab" aria-selected="true" aria-controls="panel-inspector">Inspector</button>
+        <button id="tab-graph" class="tab" role="tab" aria-selected="false" aria-controls="panel-graph">Graph</button>
+        <button id="tab-settings" class="tab" role="tab" aria-selected="false" aria-controls="panel-settings">Settings</button>
+        <button id="tab-help" class="tab" role="tab" aria-selected="false" aria-controls="panel-help">Help</button>
+      </div>
+      <button id="sidebar-close" class="icon-btn" title="Hide panel" aria-label="Hide panel">×</button>
+    </div>
+    <div class="sidebar-body">
+      <section id="panel-inspector" class="tab-panel" role="tabpanel" aria-labelledby="tab-inspector"></section>
+
+      <section id="panel-graph" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-graph"></section>
+
+      <section id="panel-settings" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-settings">
+        <div class="settings-search">
+          <span class="settings-search-icon" aria-hidden="true"></span>
+          <input id="settings-search" type="search" placeholder="Search settings" autocomplete="off" spellcheck="false" aria-label="Search settings">
+          <button id="settings-search-clear" class="settings-search-clear hidden" type="button" aria-label="Clear search">×</button>
+        </div>
+        <p id="settings-empty" class="inspector-empty hidden">Nothing found</p>
+
+        <details class="settings-group" open>
+          <summary class="settings-section">Physics</summary>
+          <div class="settings-group-body">
+        <div class="settings-row">
+          <label for="set-charge">Repulsion</label>
+          <input id="set-charge" type="range" min="0" max="100" step="1">
+          <span id="set-charge-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-gravity">Gravity</label>
+          <input id="set-gravity" type="range" min="0" max="2" step="0.05">
+          <span id="set-gravity-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-link-dist">Link distance</label>
+          <input id="set-link-dist" type="range" min="30" max="150" step="5">
+          <span id="set-link-dist-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-physics" type="checkbox"> Physics</label>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-continuous" type="checkbox"> Continuous physics</label>
+        </div>
+          </div>
+        </details>
+
+        <details class="settings-group">
+          <summary class="settings-section">View <span class="settings-hint">nodes · edges · background</span></summary>
+          <div class="settings-group-body">
+        <div class="settings-row">
+          <label for="set-preset">Preset</label>
+          <select id="set-preset">
+            <option value="simple">Simple</option>
+            <option value="beauty">Beauty</option>
+          </select>
+        </div>
+        <h5 class="settings-sub">Nodes</h5>
+        <div class="settings-row">
+          <label for="set-node-size">Node radius</label>
+          <input id="set-node-size" type="range" min="0.5" max="2.5" step="0.1">
+          <span id="set-node-size-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-size-degree" type="checkbox"> Radius by degree</label>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-show-nodes" type="checkbox"> Show nodes</label>
+        </div>
+        <h6 class="settings-sub settings-subnested">Node labels</h6>
+        <div class="settings-row">
+          <label class="check"><input id="set-labels" type="checkbox"> Show labels</label>
+        </div>
+        <div class="settings-row">
+          <label for="set-node-label-size">Label size</label>
+          <input id="set-node-label-size" type="range" min="1" max="32" step="1">
+          <span id="set-node-label-size-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-node-label-color">Color</label>
+          <input id="set-node-label-color" type="color" title="Default: theme color">
+          <button type="button" class="settings-color-reset" data-color-reset="nodeLabelColor" title="Reset to theme color" aria-label="Reset node label color">↺</button>
+        </div>
+        <div class="settings-row">
+          <label for="set-node-label-outline-size">Outline size</label>
+          <input id="set-node-label-outline-size" type="range" min="0" max="12" step="0.5">
+          <span id="set-node-label-outline-size-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-node-label-outline-color">Outline color</label>
+          <input id="set-node-label-outline-color" type="color" title="Default: contrasting theme color">
+          <button type="button" class="settings-color-reset" data-color-reset="nodeLabelOutlineColor" title="Reset to theme color" aria-label="Reset node label outline color">↺</button>
+        </div>
+
+        <h5 class="settings-sub">Edges</h5>
+        <div class="settings-row">
+          <label for="set-edge-width">Edge width</label>
+          <input id="set-edge-width" type="range" min="0.5" max="10" step="0.1">
+          <span id="set-edge-width-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-width-by-weight" type="checkbox"> Width by weight</label>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-show-edges" type="checkbox"> Show edges</label>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-curve" type="checkbox"> Curved edges</label>
+        </div>
+        <div class="settings-row settings-subrow" id="set-curve-bi-row">
+          <label class="check"><input id="set-curve-bi" type="checkbox"> Only bidirectional</label>
+        </div>
+        <h6 class="settings-sub settings-subnested">Edge labels</h6>
+        <div class="settings-row">
+          <label class="check"><input id="set-edge-labels" type="checkbox"> Show labels</label>
+        </div>
+        <div class="settings-row">
+          <label for="set-edge-label-size">Label size</label>
+          <input id="set-edge-label-size" type="range" min="1" max="32" step="1">
+          <span id="set-edge-label-size-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-edge-label-color">Color</label>
+          <input id="set-edge-label-color" type="color" title="Default: theme color">
+          <button type="button" class="settings-color-reset" data-color-reset="edgeLabelColor" title="Reset to theme color" aria-label="Reset edge label color">↺</button>
+        </div>
+        <div class="settings-row">
+          <label for="set-edge-label-outline-size">Outline size</label>
+          <input id="set-edge-label-outline-size" type="range" min="0" max="12" step="0.5">
+          <span id="set-edge-label-outline-size-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-edge-label-outline-color">Outline color</label>
+          <input id="set-edge-label-outline-color" type="color" title="Default: contrasting theme color">
+          <button type="button" class="settings-color-reset" data-color-reset="edgeLabelOutlineColor" title="Reset to theme color" aria-label="Reset edge label outline color">↺</button>
+        </div>
+        <h6 class="settings-sub settings-subnested">Edge weights</h6>
+        <div class="settings-row">
+          <label class="check"><input id="set-weights" type="checkbox"> Show weights</label>
+        </div>
+        <div class="settings-row">
+          <label for="set-weight-size">Label size</label>
+          <input id="set-weight-size" type="range" min="1" max="32" step="1">
+          <span id="set-weight-size-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-weight-color">Color</label>
+          <input id="set-weight-color" type="color" title="Default: theme color">
+          <button type="button" class="settings-color-reset" data-color-reset="weightLabelColor" title="Reset to theme color" aria-label="Reset edge weight color">↺</button>
+        </div>
+        <div class="settings-row">
+          <label for="set-weight-outline-size">Outline size</label>
+          <input id="set-weight-outline-size" type="range" min="0" max="12" step="0.5">
+          <span id="set-weight-outline-size-v" class="settings-val"></span>
+        </div>
+        <div class="settings-row">
+          <label for="set-weight-outline-color">Outline color</label>
+          <input id="set-weight-outline-color" type="color" title="Default: contrasting theme color">
+          <button type="button" class="settings-color-reset" data-color-reset="weightLabelOutlineColor" title="Reset to theme color" aria-label="Reset edge weight outline color">↺</button>
+        </div>
+
+        <h5 class="settings-sub">Groups</h5>
+        <div class="settings-row">
+          <label class="check" title="Draw groups as blobs in Hypergraph view. Off by default so groups are not confused with hyperedges"><input id="set-show-groups" type="checkbox"> Groups as areas</label>
+        </div>
+        <div class="settings-row settings-palette-row">
+          <div class="settings-palette-head">
+            <label>Group palette</label>
+            <span class="settings-hint">8 colors</span>
+          </div>
+          <div id="set-group-palette" class="palette-grid" aria-label="Group color palette"></div>
+          <p class="settings-note">Colors are distributed across groups automatically. You can override a group's color in &quot;Graph → Composition → Groups&quot;.</p>
+        </div>
+
+        <h5 class="settings-sub">Background</h5>
+        <div class="settings-row">
+          <label for="set-bg-mode">Background type</label>
+          <select id="set-bg-mode">
+            <option value="solid">Solid</option>
+            <option value="gradient">Gradient</option>
+          </select>
+        </div>
+        <div class="settings-row" id="set-bg-gradient-row">
+          <label for="set-bg-gradient">Gradient</label>
+          <select id="set-bg-gradient">
+            <option value="radial">Radial</option>
+            <option value="linear">Linear</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label for="set-bg-color1">Color 1</label>
+          <input id="set-bg-color1" type="color">
+          <button type="button" class="settings-color-reset" data-color-reset="bgColor1" title="Reset to theme color" aria-label="Reset first background color">↺</button>
+        </div>
+        <div class="settings-row">
+          <label for="set-bg-color2">Color 2</label>
+          <input id="set-bg-color2" type="color">
+          <button type="button" class="settings-color-reset" data-color-reset="bgColor2" title="Reset to theme color" aria-label="Reset second background color">↺</button>
+        </div>
+
+        <h5 class="settings-sub">Node colors</h5>
+        <div class="settings-row">
+          <label for="set-node-color">Default</label>
+          <input id="set-node-color" type="color" title="Color of nodes without a group and without their own color">
+        </div>
+
+        <h5 class="settings-sub">Light and glow</h5>
+        <div class="settings-row">
+          <label class="check" title="Highlights and shadows of nodes in 2D; lighting and contact shadows in 3D"><input id="set-light" type="checkbox"> Light</label>
+        </div>
+        <div class="settings-row">
+          <label class="check"><input id="set-bloom" type="checkbox"> Glow</label>
+        </div>
+          </div>
+        </details>
+
+        <details class="settings-group" open>
+          <summary class="settings-section">Hyperedges</summary>
+          <div class="settings-group-body">
+        <div class="settings-row">
+          <label for="set-hyper-style">Style</label>
+          <select id="set-hyper-style">
+            <option value="blob">Blob</option>
+            <option value="polygon">Polygon</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label for="set-hyper-opacity">Area opacity</label>
+          <input id="set-hyper-opacity" type="range" min="0" max="1" step="0.05">
+          <span id="set-hyper-opacity-v" class="settings-val"></span>
+        </div>
+        <p class="settings-note">Blob — organic spot around members. Polygon — filled polygon with vertices at node centers. In 3D, always polygons.</p>
+          </div>
+        </details>
+
+        <details class="settings-group" open>
+          <summary class="settings-section">Theme</summary>
+          <div class="settings-group-body">
+            <div class="settings-row">
+              <label for="set-theme">Theme</label>
+              <select id="set-theme">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <div class="modal-actions">
+          <button id="settings-reset">Reset settings</button>
+        </div>
+      </section>
+
+      <section id="panel-help" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-help">
+        <h4 class="settings-section">Keyboard shortcuts</h4>
+        <table class="help-table">
+          <tbody>
+            <tr><th><kbd>A</kbd></th><td>Create node</td></tr>
+            <tr><th><kbd>E</kbd></th><td>Create edge / hyperedge</td></tr>
+            <tr><th><kbd>F</kbd></th><td>Freeze / unfreeze selected nodes</td></tr>
+            <tr><th><kbd>Del</kbd> / <kbd>Backspace</kbd></th><td>Delete selection</td></tr>
+            <tr><th><kbd>Ctrl</kbd>+<kbd>Z</kbd></th><td>Undo</td></tr>
+            <tr><th><kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></th><td>Redo</td></tr>
+            <tr><th><kbd>Ctrl</kbd>+<kbd>A</kbd></th><td>Select all nodes</td></tr>
+            <tr><th><kbd>Esc</kbd></th><td>Close menu / clear selection</td></tr>
+            <tr><th><kbd>Ctrl</kbd>+click</th><td>Add a node to the selection or remove it</td></tr>
+            <tr><th><kbd>Shift</kbd>+click</th><td>Add a node to the selection</td></tr>
+            <tr><th><kbd>Shift</kbd> / <kbd>Ctrl</kbd> + LMB drag</th><td>Box-select nodes (Shift adds, Ctrl inverts)</td></tr>
+            <tr><th>RMB</th><td>Context actions menu</td></tr>
+            <tr><th>Drag + RMB</th><td>Freeze node</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </aside>
+
+  <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title"></h3>
+      <input id="modal-input" type="text" spellcheck="false" aria-label="Value">
+      <div id="modal-color-row" class="modal-color-row hidden">
+        <label for="modal-color">Color</label>
+        <input id="modal-color" type="color">
+        <button id="modal-color-clear" type="button" title="Remove custom color — fall back to the group or default color">Reset</button>
+      </div>
+      <div class="modal-actions">
+        <button id="modal-cancel">Cancel</button>
+        <button id="modal-ok" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edge-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="edge-modal-title">
+    <div class="modal-card edge-card">
+      <h3 id="edge-modal-title">Create edge</h3>
+      <div id="edge-node-list" class="edge-node-list"></div>
+      <div class="edge-add-row">
+        <input id="edge-node-input" type="text" list="edge-node-options" spellcheck="false" placeholder="Node ID">
+        <datalist id="edge-node-options"></datalist>
+        <button id="edge-node-add" type="button">Add</button>
+      </div>
+      <div class="settings-row">
+        <label for="edge-type">Connection type</label>
+        <select id="edge-type">
+          <option value="directed">Directed →</option>
+          <option value="bidirected">Bidirected ↔</option>
+          <option value="undirected">Undirected —</option>
+          <option value="loop">Loop</option>
+          <option value="hyper">Hyperedge</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <label for="edge-label">Label</label>
+        <input id="edge-label" type="text" spellcheck="false" placeholder="no label">
+      </div>
+      <div class="settings-row">
+        <label for="edge-weight">Weight</label>
+        <input id="edge-weight" type="number" step="any" placeholder="1">
+      </div>
+      <div class="settings-row hidden" id="edge-hyper-id-row">
+        <label for="edge-hyper-id">Hyperedge ID</label>
+        <input id="edge-hyper-id" type="text" spellcheck="false" placeholder="auto">
+      </div>
+      <p id="edge-hint" class="edge-hint"></p>
+      <div class="modal-actions">
+        <button id="edge-cancel" type="button">Cancel</button>
+        <button id="edge-ok" class="primary" type="button" disabled>OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="selection-box" class="selection-box hidden" aria-hidden="true"></div>
+
+  <script src="/static/vendor/d3/d3-quadtree.min.js"></script>
+  <script src="/static/vendor/d3/d3-dispatch.min.js"></script>
+  <script src="/static/vendor/d3/d3-timer.min.js"></script>
+  <script src="/static/vendor/d3/d3-force.min.js"></script>
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/vendor/three-spritetext.min.js"></script>
+  <script src="/static/vendor/3d-force-graph.min.js"></script>
+  <script src="/static/vendor/force-graph.min.js"></script>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

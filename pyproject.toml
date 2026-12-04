@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grapheye"
+dynamic = ["version"]
+description = "Interactive networkx graph visualization in the browser: physics, editing, 2D/3D"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "GraphEye contributors" }]
+keywords = ["networkx", "graph", "visualization", "fastapi", "webgl", "3d"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Framework :: FastAPI",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "networkx>=3.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.scripts]
+grapheye = "grapheye.cli:main"
+
+[project.optional-dependencies]
+image = ["playwright>=1.40"]
+
+[tool.setuptools]
+packages = ["grapheye"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { attr = "grapheye.version.__version__" }
+
+[tool.setuptools.package-data]
+grapheye = ["static/*", "static/vendor/*", "static/vendor/d3/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: starts a real server via uvicorn",
+    "ui: Playwright browser tests (Chromium required)",
+]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["grapheye"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+target-version = "py310"
+line-length = 140
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "B905", "E741"]
+
+[tool.ruff.format]
+quote-style = "double"
