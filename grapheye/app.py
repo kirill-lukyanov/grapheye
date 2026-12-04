@@ -71,7 +71,18 @@ def create_app(
         # Close SSE streams so Ctrl+C does not wait for open browser tabs.
         hub.shutdown()
 
-    app = FastAPI(title=title, version=__version__, lifespan=lifespan)
+    # FastAPI >= 0.165 включает native OpenTelemetry-телеметрию, которая
+    # падает при несовпадении версий opentelemetry (get_logger signature).
+    # Библиотеке она не нужна — отключаем, с fallback для старых FastAPI.
+    try:
+        app = FastAPI(
+            title=title,
+            version=__version__,
+            lifespan=lifespan,
+            telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False},
+        )
+    except TypeError:
+        app = FastAPI(title=title, version=__version__, lifespan=lifespan)
     app.state.store = store
     app.state.hub = hub
     app.state.graph = store.graph
