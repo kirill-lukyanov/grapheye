@@ -135,14 +135,15 @@ def test_ui_loads(page, server):
     expect(page.locator("#btn-shake")).to_have_attribute("title", "Shake")
     # Новый дефолт: 2D, подписи показывают текущий выбор.
     expect(page.locator("#btn-mode")).to_have_text("2D")
-    expect(page.locator("#btn-viewmode")).to_have_text("Graph")
+    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     expect(page.locator("#status")).to_contain_text(f"Nodes: {n}")
     expect(page.locator("#status")).to_contain_text(f"Edges: {e}")
     expect(page.locator("#status")).not_to_contain_text("mode")
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("3D")
     expect(page.locator("#graph3d canvas")).to_be_visible()
-    expect(page.locator("#btn-viewmode")).to_be_disabled()
+    expect(page.locator("#btn-viewmode")).to_be_enabled()
+    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("2D")
 
@@ -1685,12 +1686,12 @@ def test_ui_settings_search_and_accordion(page, server):
     page.evaluate("() => document.querySelectorAll('#panel-settings .settings-group').forEach((g) => { g.open = false; })")
     expect(page.locator("#set-labels")).to_be_hidden()
 
-    page.fill("#settings-search", "подпис")
+    page.fill("#settings-search", "label")
     expect(page.locator("#set-labels")).to_be_visible()
     expect(page.locator("#set-charge")).to_be_hidden()
     expect(page.locator("#settings-empty")).to_be_hidden()
 
-    page.fill("#settings-search", "нет-такой-настройки")
+    page.fill("#settings-search", "no-such-setting")
     expect(page.locator("#settings-empty")).to_be_visible()
 
     page.click("#settings-search-clear")
@@ -1725,7 +1726,7 @@ def test_ui_shake_enables_physics(page, server):
 
 
 def test_ui_charge_distance_is_limited(page, server):
-    """Отталкивание действует только в радиусе 4 длин рёбер: у изолированных
+    """Отталкивание действует только в радиусе 2 длин рёбер: у изолированных
     узлов нет forceLink, и без distanceMax они улетали бы от графа."""
     _open(page)
     _open_settings(page)
@@ -1740,11 +1741,11 @@ def test_ui_charge_distance_is_limited(page, server):
 
     base = page.evaluate("() => window.__graphEye.getSettings().linkDistance")
     dist = charge_distance_max()
-    assert all(abs(d - base * 4) < 1e-6 for d in dist), dist
+    assert all(abs(d - base * 2) < 1e-6 for d in dist), dist
 
     _set_slider(page, "set-link-dist", 120)
     dist = charge_distance_max()
-    assert all(abs(d - 480) < 1e-6 for d in dist), dist
+    assert all(abs(d - 240) < 1e-6 for d in dist), dist
 
 
 def test_ui_settings_continuous_physics(page, server):
@@ -1783,6 +1784,10 @@ def test_ui_settings_curve(page, server):
     assert page.evaluate(curve) == [0, 0]
     page.check("#set-curve")
     assert page.evaluate("() => window.__graphEye.getSettings().curveLinks") is True
+    # «Только двунаправленные» включено по умолчанию и для неориентированного
+    # графа гасит изгиб: выключаем, чтобы гнулись все рёбра.
+    page.evaluate("() => { document.getElementById('set-curve-bi').disabled = false; }")
+    page.uncheck("#set-curve-bi")
     assert page.evaluate(curve) == [0.18, 0.2]
     page.uncheck("#set-curve")
     assert page.evaluate("() => window.__graphEye.getSettings().curveLinks") is False
@@ -1885,6 +1890,10 @@ def test_ui_curve_3d_applies_without_nudge(page, server):
     assert _link_mid_deviation_3d(page) < 0.01
     _open_settings(page)
     page.check("#set-curve")
+    # «Только двунаправленные» включено по умолчанию и для неориентированного
+    # графа гасит изгиб: выключаем, чтобы гнулись все рёбра.
+    page.evaluate("() => { document.getElementById('set-curve-bi').disabled = false; }")
+    page.uncheck("#set-curve-bi")
     page.click("#sidebar-close")
     page.wait_for_timeout(400)
     assert _link_mid_deviation_3d(page) > 0.5
@@ -2714,17 +2723,20 @@ def test_ui_hyper_toggle_and_create(page, server):
     page.keyboard.up("Control")
     expect(page.locator("#status")).to_contain_text("2 nodes selected — RMB: actions, F: freeze")
     _show_toolbar(page)
-    # По умолчанию — обычный граф; кнопка показывает текущий вид.
+    # По умолчанию — гиперграф; кнопка показывает текущий вид.
     expect(page.locator("#btn-viewmode")).to_be_visible()
-    expect(page.locator("#btn-viewmode")).to_have_text("Graph")
-    assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "graph"
-    # В 3D кнопка гипер-вида отключена — уходим в 2D.
-    expect(page.locator("#btn-viewmode")).to_be_disabled()
+    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
+    assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "hyper"
+    # Кнопка вида доступна и в 3D — уходим в 2D (области видны только там).
+    expect(page.locator("#btn-viewmode")).to_be_enabled()
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("2D")
     page.wait_for_timeout(800)
     expect(page.locator("#btn-viewmode")).to_be_enabled()
-    # Переключение в вид гиперграфа: группы видны в статусе.
+    # Переключение в обычный граф и обратно: группы видны в статусе.
+    page.click("#btn-viewmode")
+    expect(page.locator("#btn-viewmode")).to_have_text("Graph")
+    assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "graph"
     page.click("#btn-viewmode")
     expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "hyper"
@@ -2785,13 +2797,12 @@ def test_ui_hyper_toggle_and_create(page, server):
     _show_toolbar(page)
     page.click("#btn-viewmode")
     expect(page.locator("#btn-viewmode")).to_have_text("Graph")
-    # Уход в 3D из гипер-вида сбрасывает вид на обычный.
-    page.click("#btn-viewmode")
-    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
+    assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "graph"
+    # Вид сохраняется при переходе в 3D; кнопка доступна всегда.
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("3D")
     expect(page.locator("#btn-viewmode")).to_have_text("Graph")
-    expect(page.locator("#btn-viewmode")).to_be_disabled()
+    expect(page.locator("#btn-viewmode")).to_be_enabled()
     assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "graph"
 
 
@@ -2864,11 +2875,10 @@ def test_ui_hyper_label_is_clickable(page, server):
         "() => window.__graphEye.getView2d().nodes.some((n) => n.id === 'label-h2')",
         timeout=10000,
     )
-    # 3D -> 2D -> гипер-вид.
+    # 3D -> 2D; гипер-вид включён по умолчанию.
     page.click("#btn-mode")
     page.wait_for_timeout(500)
-    page.click("#btn-viewmode")
-    page.wait_for_timeout(500)
+    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     _hide_overlays(page)
     # Фиксируем узлы и вписываем граф, чтобы подпись не уехала между
     # вычислением координат и кликом.
@@ -3025,7 +3035,7 @@ def test_ui_hyper_normal_edge_click(page, server):
     _open(page)
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("2D")
-    page.click("#btn-viewmode")
+    # Гипер-вид включён по умолчанию.
     expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     _show_toolbar(page)
     _open_settings(page)
