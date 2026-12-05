@@ -1,6 +1,6 @@
 # GraphEye
 
-<p align="center"><img src="grapheye/static/logo_light.svg" alt="Logo" width="200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/grapheye/static/logo_light.svg" alt="Logo" width="200"></p>
 
 Interactive [networkx](https://networkx.org) graph visualization in the browser: physics, mouse editing, 2D/3D modes.
 
@@ -40,27 +40,27 @@ GraphEye is a browser-based editor and viewer for networkx graphs:
 
 Undirected / directed, graph / multigraph:
 
-![Graph types: plain, directed, multigraph](assets/graph-types.png)
+![Graph types: plain, directed, multigraph](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/graph-types.png)
 
-See example: [`demo/directed-multigraph.ipynb`](demo/directed-multigraph.ipynb).
+See example: [`demo/directed-multigraph.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/directed-multigraph.ipynb).
 
 Graph / hypergraph / nested hypergraph:
 
-![Hypergraphs: plain view, hypergraph, nested hypergraph](assets/hypergraphs.png)
+![Hypergraphs: plain view, hypergraph, nested hypergraph](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/hypergraphs.png)
 
-See example: [`demo/hypergraphs.ipynb`](demo/hypergraphs.ipynb).
+See example: [`demo/hypergraphs.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/hypergraphs.ipynb).
 
 A hyperedge is a node with `hyperedge=True`; links to members are plain edges from the hub. A member can itself be another hyper-hub — that is how nested hypergraphs are built. In the "Hypergraph" view areas are drawn as blob / polygon; in the "Graph" view hubs look like diamonds with links.
 
 ### Layouts
 
-![Layouts: spring, kamada-kawai](assets/layouts/spring_kamada-kawai.png)
+![Layouts: spring, kamada-kawai](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/spring_kamada-kawai.png)
 
-![Layouts: circle, hierarchy](assets/layouts/circle_hierarchy.png)
+![Layouts: circle, hierarchy](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/circle_hierarchy.png)
 
-![Layouts: spectral, shells](assets/layouts/spectral_shells.png)
+![Layouts: spectral, shells](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/spectral_shells.png)
 
-Full gallery: [`demo/layouts.ipynb`](demo/layouts.ipynb) (circle, grid, hierarchy, by group, sphere, spiral, spring, kamada-kawai, spectral, shells, planar).
+Full gallery: [`demo/layouts.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/layouts.ipynb) (circle, grid, hierarchy, by group, sphere, spiral, spring, kamada-kawai, spectral, shells, planar).
 
 A layout is computed via networkx and written into node `x`/`y`/`z` attributes — i.e. stored in the graph itself. Hyperedge hubs are excluded from the computation: they get the centroid of their members.
 
@@ -68,9 +68,9 @@ A layout is computed via networkx and written into node `x`/`y`/`z` attributes �
 
 Edits from the window apply instantly. Code changes (`G.add_edge(...)` in a neighboring cell) are noticed by the server itself: while the editor is open, the graph revision is re-checked every 3 s and broadcast to SSE subscribers, and in Jupyter `show()` additionally installs a `post_run_cell` hook — changes appear right after cell execution.
 
-<video src="assets/reactivity.mp4" controls width="100%"></video>
+[Watch the reactivity demo (video)](https://github.com/kirill-lukyanov/grapheye/blob/main/assets/reactivity.mp4)
 
-See example: [`demo/reactivity.ipynb`](demo/reactivity.ipynb).
+See example: [`demo/reactivity.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/reactivity.ipynb).
 
 ## Installation
 
@@ -138,14 +138,14 @@ show(G)  # iframe with the editor; stop with: server.should_exit = True
 
 ## Documentation
 
-- [`docs/api.md`](docs/api.md) — Python API (`create_app`, `GraphStore`, `show`/`show_image`/`start_server`), payload format, REST API, CLI, synchronization model, undo/redo, limitations.
-- [`docs/editing.md`](docs/editing.md) — working in the browser: editing, hotkeys, sidebar (Inspector / Graph / Settings / Help), view and physics settings, hypergraphs, code sync.
+- [`docs/api.md`](https://github.com/kirill-lukyanov/grapheye/blob/main/docs/api.md) — Python API (`create_app`, `GraphStore`, `show`/`show_image`/`start_server`), payload format, REST API, CLI, synchronization model, undo/redo, limitations.
+- [`docs/editing.md`](https://github.com/kirill-lukyanov/grapheye/blob/main/docs/editing.md) — working in the browser: editing, hotkeys, sidebar (Inspector / Graph / Settings / Help), view and physics settings, hypergraphs, code sync.
 - Examples:
-  - [`demo/directed-multigraph.ipynb`](demo/directed-multigraph.ipynb) — directed graphs and multigraphs.
-  - [`demo/hypergraphs.ipynb`](demo/hypergraphs.ipynb) — hypergraphs and nesting.
-  - [`demo/layouts.ipynb`](demo/layouts.ipynb) — layout gallery.
-  - [`demo/reactivity.ipynb`](demo/reactivity.ipynb) — "code ↔ window" reactivity.
+  - [`demo/directed-multigraph.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/directed-multigraph.ipynb) — directed graphs and multigraphs.
+  - [`demo/hypergraphs.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/hypergraphs.ipynb) — hypergraphs and nesting.
+  - [`demo/layouts.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/layouts.ipynb) — layout gallery.
+  - [`demo/reactivity.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/reactivity.ipynb) — "code ↔ window" reactivity.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/kirill-lukyanov/grapheye/blob/main/LICENSE).
