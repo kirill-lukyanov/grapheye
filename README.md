@@ -1,5 +1,7 @@
 # GraphEye
 
+<p align="center"><img src="grapheye/static/logo_light.svg" alt="Logo" width="200"></p>
+
 Interactive [networkx](https://networkx.org) graph visualization in the browser: physics, mouse editing, 2D/3D modes.
 
 The passed `networkx` graph remains the single source of truth: edits from the browser mutate the object directly, while code changes are picked up by the window automatically.
