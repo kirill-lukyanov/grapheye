@@ -132,13 +132,13 @@ def test_ui_loads(page, server):
     expect(page.locator("#sidebar")).to_be_visible()
     # Сброс камеры — только в кластере зума; в верхней панели дубля нет.
     expect(page.locator("#btn-view")).to_have_count(0)
-    expect(page.locator("#btn-shake")).to_have_attribute("title", "Встряхнуть")
+    expect(page.locator("#btn-shake")).to_have_attribute("title", "Shake")
     # Новый дефолт: 2D, подписи показывают текущий выбор.
     expect(page.locator("#btn-mode")).to_have_text("2D")
-    expect(page.locator("#btn-viewmode")).to_have_text("Граф")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n}")
-    expect(page.locator("#status")).to_contain_text(f"Связи: {e}")
-    expect(page.locator("#status")).not_to_contain_text("режим")
+    expect(page.locator("#btn-viewmode")).to_have_text("Graph")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n}")
+    expect(page.locator("#status")).to_contain_text(f"Edges: {e}")
+    expect(page.locator("#status")).not_to_contain_text("mode")
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("3D")
     expect(page.locator("#graph3d canvas")).to_be_visible()
@@ -192,7 +192,7 @@ def test_ui_add_node(page, server):
     page.fill("#modal-input", "UI-node")
     page.press("#modal-input", "Enter")
     expect(page.locator("#modal")).to_be_hidden()
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
     with urllib.request.urlopen(BASE + "/api/graph", timeout=10) as r:
         data = json.loads(r.read())
     node = next(n for n in data["nodes"] if n["id"] == "UI-node")
@@ -315,11 +315,11 @@ def test_ui_connect_nodes(page, server):
     page.keyboard.down("Control")
     page.mouse.click(p2["x"], p2["y"])
     page.keyboard.up("Control")
-    expect(page.locator("#status")).to_contain_text("выбрано узлов: 2")
+    expect(page.locator("#status")).to_contain_text("2 nodes selected — RMB: actions, F: freeze")
     _open_context(page)
     expect(page.locator("#ctx-edge-undir")).to_be_enabled()
     page.click("#ctx-edge-undir")
-    expect(page.locator("#status")).to_contain_text(f"Связи: {e0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Edges: {e0 + 1}")
     with urllib.request.urlopen(BASE + "/api/graph", timeout=10) as r:
         data = json.loads(r.read())
     assert any({l["source"], l["target"]} == {"Python", "Zettelkasten"} for l in data["links"])
@@ -528,7 +528,7 @@ def test_ui_edge_dialog_edit_node_id(page, server):
     expect(page.locator("[data-edge-edit-input]")).to_be_visible()
     page.fill("[data-edge-edit-input]", "Zettelkasten")
     page.click("[data-edge-edit-ok='0']")
-    expect(page.locator("#toast")).to_contain_text("уже в списке")
+    expect(page.locator("#toast")).to_contain_text("is already in the list")
 
     # Нормальное переименование элемента списка.
     page.fill("[data-edge-edit-input]", "Py-New")
@@ -545,7 +545,7 @@ def test_ui_delete_selected_node(page, server):
     assert p, "узел не имеет координат"
     page.mouse.click(p["x"], p["y"])
     _context_action(page, "#ctx-del")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 - 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 - 1}")
     with urllib.request.urlopen(BASE + "/api/graph", timeout=10) as r:
         data = json.loads(r.read())
     assert all(n["id"] != "Markdown" for n in data["nodes"])
@@ -560,7 +560,7 @@ def test_ui_rename_node_in_inspector(page, server):
     page.mouse.click(p["x"], p["y"])
     _show_toolbar(page)
     page.click("#btn-sidebar")
-    expect(page.locator("#panel-inspector")).to_contain_text("Узел")
+    expect(page.locator("#panel-inspector")).to_contain_text("Node")
     page.fill("#insp-label", "Py3")
     page.locator("#insp-label").press("Tab")
     page.wait_for_function(
@@ -583,7 +583,7 @@ def test_ui_attribute_editor_add_edit_rename(page, server):
     page.mouse.click(pt["x"], pt["y"])
     _show_toolbar(page)
     page.click("#btn-sidebar")
-    expect(page.locator("#panel-inspector")).to_contain_text("Дополнительные атрибуты")
+    expect(page.locator("#panel-inspector")).to_contain_text("Additional attributes")
 
     page.fill(".attr-add [data-attr-key]", "score")
     page.select_option(".attr-add [data-attr-type]", "number")
@@ -617,7 +617,7 @@ def test_ui_attribute_editor_add_edit_rename(page, server):
     page.fill(".attr-add [data-attr-key]", "color")
     page.fill(".attr-add [data-attr-value]", "#ff0000")
     page.click(".attr-add [data-attr-add]")
-    expect(page.locator("#toast")).to_contain_text("Цвет задаётся полем «Цвет»")
+    expect(page.locator("#toast")).to_contain_text('Color is set via the "Color" field')
 
     # JSON-тип сохраняет структуру, а не превращает значение в строку.
     page.fill(".attr-add [data-attr-key]", "meta")
@@ -644,7 +644,7 @@ def test_ui_edge_attribute_editor(page, server):
     _show_toolbar(page)
     page.click("#btn-sidebar")
     page.click("#tab-inspector")
-    expect(page.locator("#panel-inspector")).to_contain_text("Связь")
+    expect(page.locator("#panel-inspector")).to_contain_text("Link")
 
     page.fill(".attr-add [data-attr-key]", "note")
     page.fill(".attr-add [data-attr-value]", "hello")
@@ -718,7 +718,7 @@ def test_ui_rename_node_id(page, server):
     # Занятый ID блокируется ещё на клиенте.
     page.fill("#insp-id", "Obsidian")
     page.click("[data-insp-id-save]")
-    expect(page.locator("#toast")).to_contain_text("Узел «Obsidian» уже существует")
+    expect(page.locator("#toast")).to_contain_text('Node "Obsidian" already exists')
 
 
 def test_ui_toggle_2d_3d(page, server):
@@ -906,7 +906,7 @@ def test_ui_rightclick_unfreeze_node(page, server):
     assert pt
     page.mouse.click(pt["x"], pt["y"], button="right")
     page.wait_for_timeout(300)
-    expect(page.locator("#ctx-freeze")).to_contain_text("Разморозить")
+    expect(page.locator("#ctx-freeze")).to_contain_text("Unfreeze")
     page.click("#ctx-freeze")
     page.wait_for_timeout(300)
     state = page.evaluate(
@@ -944,7 +944,7 @@ def test_ui_rightclick_unfreeze_node_2d(page, server):
     assert pos, "узел не имеет координат в 2D"
     page.mouse.click(pos["x"], pos["y"], button="right")
     page.wait_for_timeout(300)
-    expect(page.locator("#ctx-freeze")).to_contain_text("Разморозить")
+    expect(page.locator("#ctx-freeze")).to_contain_text("Unfreeze")
     page.click("#ctx-freeze")
     page.wait_for_timeout(300)
     state = page.evaluate(
@@ -1021,7 +1021,7 @@ def test_ui_2d_mode_selection(page, server):
     )
     assert pos, "узел не имеет координат в 2D"
     page.mouse.click(pos["x"], pos["y"])
-    expect(page.locator("#status")).to_contain_text("выбран «Obsidian»")
+    expect(page.locator("#status")).to_contain_text('selected "Obsidian" — parameters in the Inspector')
 
 
 def _expand_settings(page):
@@ -1060,7 +1060,7 @@ def test_ui_external_update_sync(page, server):
     )
     with urllib.request.urlopen(req, timeout=5):
         pass
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
     page.wait_for_function("() => !!window.__graphEye.getView3d().nodes.find(n => n.id === 'external')", timeout=5000)
     data = json.loads(urllib.request.urlopen(BASE + "/api/graph", timeout=5).read())
     assert any(n["id"] == "external" and n["label"] == "Внешний" for n in data["nodes"])
@@ -1081,7 +1081,7 @@ def test_ui_selection_does_not_move_graph(page, server):
     pt = _node_xy(page, "Obsidian")
     assert pt
     page.mouse.click(pt["x"], pt["y"])
-    expect(page.locator("#status")).to_contain_text("выбран «Obsidian»")
+    expect(page.locator("#status")).to_contain_text('selected "Obsidian" — parameters in the Inspector')
     _settle(page)
     pos1 = page.evaluate(
         """() => {
@@ -1308,7 +1308,7 @@ def test_ui_select_node_3d(page, server):
     pt = _node_xy(page, "Obsidian")
     assert pt
     page.mouse.click(pt["x"], pt["y"])
-    expect(page.locator("#status")).to_contain_text("выбран «Obsidian»")
+    expect(page.locator("#status")).to_contain_text('selected "Obsidian" — parameters in the Inspector')
     state = page.evaluate(
         """() => {
             const g = window.__graphEye;
@@ -1337,7 +1337,7 @@ def test_ui_select_isolated_node_3d_highlight(page, server):
     pt = _node_xy(page, "isohl")
     assert pt, "изолированный узел не имеет координат"
     page.mouse.click(pt["x"], pt["y"])
-    expect(page.locator("#status")).to_contain_text("выбран «IsoHl»")
+    expect(page.locator("#status")).to_contain_text('selected "IsoHl" — parameters in the Inspector')
     # Пользовательский цвет не задан — узел красится дефолтом тёмной темы.
     assert page.evaluate("() => window.__graphEye.getSettings().nodeColor") == ""
     default_color = "43f240"
@@ -1367,7 +1367,7 @@ def test_ui_select_isolated_node_3d_highlight(page, server):
     )
     pt = _node_xy(page, "Obsidian")
     page.mouse.click(pt["x"], pt["y"])
-    expect(page.locator("#status")).to_contain_text("выбран «Obsidian»")
+    expect(page.locator("#status")).to_contain_text('selected "Obsidian" — parameters in the Inspector')
     rims["conn"] = page.evaluate(
         """() => {
             const n = window.__graphEye.getView3d().nodes.find(x => x.id === 'Obsidian');
@@ -1385,7 +1385,7 @@ def test_ui_select_link_3d(page, server):
     page.click("#sidebar-close")
     _hide_overlays(page)
     _select_link_3d(page, "Obsidian", "Vault")
-    expect(page.locator("#status")).to_contain_text("выбрана связь")
+    expect(page.locator("#status")).to_contain_text("edge selected — RMB: actions, Delete: delete")
     state = page.evaluate(
         """() => {
             const g = window.__graphEye;
@@ -1409,9 +1409,9 @@ def test_ui_deselect_with_escape(page, server):
     pt = _node_xy(page, "Obsidian")
     assert pt
     page.mouse.click(pt["x"], pt["y"])
-    expect(page.locator("#status")).to_contain_text("выбран «Obsidian»")
+    expect(page.locator("#status")).to_contain_text('selected "Obsidian" — parameters in the Inspector')
     page.keyboard.press("Escape")
-    expect(page.locator("#status")).not_to_contain_text("выбран")
+    expect(page.locator("#status")).not_to_contain_text("selected")
     state = page.evaluate(
         """() => {
             const n = window.__graphEye.getView3d().nodes.find(x => x.id === 'Obsidian');
@@ -1428,9 +1428,9 @@ def test_ui_delete_selected_edge(page, server):
     page.click("#sidebar-close")
     _hide_overlays(page)
     _select_link_3d(page, "Obsidian", "Vault")
-    expect(page.locator("#status")).to_contain_text("выбрана связь")
+    expect(page.locator("#status")).to_contain_text("edge selected — RMB: actions, Delete: delete")
     _context_action(page, "#ctx-del")
-    expect(page.locator("#status")).not_to_contain_text("выбрана связь")
+    expect(page.locator("#status")).not_to_contain_text("edge selected — RMB: actions, Delete: delete")
     data = json.loads(urllib.request.urlopen(BASE + "/api/graph", timeout=5).read())
     assert all({l["source"], l["target"]} != {"Obsidian", "Vault"} for l in data["links"])
 
@@ -1447,7 +1447,7 @@ def test_ui_multiselect_edges_and_bulk_delete(page, server):
     page.keyboard.down("Control")
     page.mouse.click(second["x"], second["y"])
     page.keyboard.up("Control")
-    expect(page.locator("#status")).to_contain_text("выбрано связей: 2")
+    expect(page.locator("#status")).to_contain_text("2 edges selected — Delete: delete")
     sel = page.evaluate("() => window.__graphEye.getSelection()")
     assert len(sel["links"]) == 2, sel
     pairs = ({"s": "Obsidian", "t": "Vault"}, {"s": second["source"], "t": second["target"]})
@@ -1466,7 +1466,7 @@ def test_ui_multiselect_edges_and_bulk_delete(page, server):
         )
     e0 = _stats()[1]
     page.keyboard.press("Delete")
-    expect(page.locator("#status")).to_contain_text(f"Связи: {e0 - 2}")
+    expect(page.locator("#status")).to_contain_text(f"Edges: {e0 - 2}")
     data = json.loads(urllib.request.urlopen(BASE + "/api/graph", timeout=5).read())
     for pair in ({"Obsidian", "Vault"}, {second["source"], second["target"]}):
         assert all({l["source"], l["target"]} != pair for l in data["links"])
@@ -1486,7 +1486,7 @@ def test_ui_edge_width_applies_in_2d(page, server):
     page.wait_for_timeout(600)
     page.click("#btn-sidebar")
     page.click("#tab-inspector")
-    expect(page.locator("#panel-inspector")).to_contain_text("Связь")
+    expect(page.locator("#panel-inspector")).to_contain_text("Link")
 
     def accessor():
         return page.evaluate(
@@ -1527,15 +1527,15 @@ def test_ui_undo_redo(page, server):
     _context_action(page, "#ctx-add")
     page.fill("#modal-input", "Undo-узел")
     page.press("#modal-input", "Enter")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
     page.keyboard.press("Control+z")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0}")
     page.keyboard.press("Control+y")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
     page.keyboard.press("Control+z")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0}")
     page.keyboard.press("Control+Shift+z")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
 
 
 def test_ui_undo_redo_buttons(page, server):
@@ -1544,11 +1544,11 @@ def test_ui_undo_redo_buttons(page, server):
     _context_action(page, "#ctx-add")
     page.fill("#modal-input", "Btn-узел")
     page.press("#modal-input", "Enter")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
     page.click("#btn-undo")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0}")
     page.click("#btn-redo")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
 
 
 def test_ui_directed_arrows(page, directed_server):
@@ -2210,9 +2210,9 @@ def test_ui_graph_tab_summary_and_selection(page, server):
     _show_toolbar(page)
     page.click("#tab-graph")
     expect(page.locator("#panel-graph")).to_be_visible()
-    expect(page.locator("#panel-graph")).to_contain_text("Сводка")
-    expect(page.locator("#panel-graph")).to_contain_text("Компоненты")
-    expect(page.locator("#panel-graph")).not_to_contain_text("считаются", timeout=5000)
+    expect(page.locator("#panel-graph")).to_contain_text("Summary")
+    expect(page.locator("#panel-graph")).to_contain_text("Components")
+    expect(page.locator("#panel-graph")).not_to_contain_text("computing…", timeout=5000)
     page.locator("#panel-graph [data-graph-node]").first.click()
     assert page.evaluate("window.__graphEye.getSelection().nodes.length") == 1
 
@@ -2228,13 +2228,13 @@ def test_ui_graph_tab_weight_histogram(page, server):
     )
     _show_toolbar(page)
     page.click("#tab-graph")
-    hist = page.locator("#panel-graph .graph-hist[aria-label='Гистограмма весов']")
+    hist = page.locator("#panel-graph .graph-hist[aria-label='Weight histogram']")
     expect(hist).to_be_visible()
     assert (
-        page.evaluate("() => document.querySelectorAll(\"#panel-graph .graph-hist[aria-label='Гистограмма весов'] .graph-bar\").length") > 0
+        page.evaluate("() => document.querySelectorAll(\"#panel-graph .graph-hist[aria-label='Weight histogram'] .graph-bar\").length") > 0
     )
     first_title = hist.locator(".graph-bar").first.get_attribute("title")
-    assert first_title and first_title.startswith("вес "), first_title
+    assert first_title and first_title.startswith("weight "), first_title
 
 
 def test_ui_export_png_and_json(page, server, tmp_path):
@@ -2296,7 +2296,7 @@ def test_ui_sidebar_tabs_and_inspector(page, server):
     page.mouse.click(pt["x"], pt["y"])
     _show_toolbar(page)
     page.click("#btn-sidebar")
-    expect(page.locator("#panel-inspector")).to_contain_text("Узел")
+    expect(page.locator("#panel-inspector")).to_contain_text("Node")
     page.fill("#insp-label", "Obsidian-inspector")
     page.locator("#insp-label").press("Tab")
     page.wait_for_function(
@@ -2306,7 +2306,7 @@ def test_ui_sidebar_tabs_and_inspector(page, server):
     page.click("#tab-settings")
     expect(page.locator("#panel-settings")).to_be_visible()
     page.click("#tab-help")
-    expect(page.locator("#panel-help")).to_contain_text("Горячие клавиши")
+    expect(page.locator("#panel-help")).to_contain_text("Keyboard shortcuts")
 
 
 def test_ui_context_menu_on_node(page, server):
@@ -2594,7 +2594,7 @@ def test_ui_multiselect_and_bulk_delete(page, server):
     page.keyboard.down("Control")
     page.mouse.click(p2["x"], p2["y"])
     page.keyboard.up("Control")
-    expect(page.locator("#status")).to_contain_text("выбрано узлов: 2")
+    expect(page.locator("#status")).to_contain_text("2 nodes selected — RMB: actions, F: freeze")
     sel = page.evaluate(
         """() => {
             const g = window.__graphEye;
@@ -2609,19 +2609,19 @@ def test_ui_multiselect_and_bulk_delete(page, server):
     page.keyboard.down("Control")
     page.mouse.click(p1["x"], p1["y"])
     page.keyboard.up("Control")
-    expect(page.locator("#status")).to_contain_text("выбран «")
+    expect(page.locator("#status")).to_contain_text('selected "')
     assert page.evaluate("() => window.__graphEye.getSelection().nodes") == [ids[1]]
     page.keyboard.down("Control")
     page.mouse.click(p1["x"], p1["y"])
     page.keyboard.up("Control")
-    expect(page.locator("#status")).to_contain_text("выбрано узлов: 2")
+    expect(page.locator("#status")).to_contain_text("2 nodes selected — RMB: actions, F: freeze")
     _context_action(page, "#ctx-del")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 - 2}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 - 2}")
     with urllib.request.urlopen(BASE + "/api/graph", timeout=10) as r:
         data2 = json.loads(r.read())
     assert all(n["id"] not in ids for n in data2["nodes"])
     page.keyboard.press("Control+z")
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0}")
     with urllib.request.urlopen(BASE + "/api/graph", timeout=10) as r:
         data3 = json.loads(r.read())
     assert all(any(n["id"] == i for n in data3["nodes"]) for i in ids)
@@ -2632,9 +2632,9 @@ def test_ui_ctrl_a_select_all(page, server):
     _hide_overlays(page)
     n0, _ = _stats()
     page.keyboard.press("Control+a")
-    expect(page.locator("#status")).to_contain_text(f"выбрано узлов: {n0}")
+    expect(page.locator("#status")).to_contain_text(f"{n0} nodes selected — RMB: actions, F: freeze")
     page.keyboard.press("Escape")
-    expect(page.locator("#status")).not_to_contain_text("выбрано")
+    expect(page.locator("#status")).not_to_contain_text("selected")
 
 
 def _pointerup(page, selector):
@@ -2658,7 +2658,7 @@ def test_ui_toolbar_works_via_pointerup_only(page, server):
     page.fill("#modal-input", "Pointer-узел")
     page.press("#modal-input", "Enter")
     expect(page.locator("#modal")).to_be_hidden()
-    expect(page.locator("#status")).to_contain_text(f"Узлы: {n0 + 1}")
+    expect(page.locator("#status")).to_contain_text(f"Nodes: {n0 + 1}")
 
     _pointerup(page, "#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("2D")
@@ -2712,11 +2712,11 @@ def test_ui_hyper_toggle_and_create(page, server):
     page.keyboard.down("Control")
     page.mouse.click(p2["x"], p2["y"])
     page.keyboard.up("Control")
-    expect(page.locator("#status")).to_contain_text("выбрано узлов: 2")
+    expect(page.locator("#status")).to_contain_text("2 nodes selected — RMB: actions, F: freeze")
     _show_toolbar(page)
     # По умолчанию — обычный граф; кнопка показывает текущий вид.
     expect(page.locator("#btn-viewmode")).to_be_visible()
-    expect(page.locator("#btn-viewmode")).to_have_text("Граф")
+    expect(page.locator("#btn-viewmode")).to_have_text("Graph")
     assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "graph"
     # В 3D кнопка гипер-вида отключена — уходим в 2D.
     expect(page.locator("#btn-viewmode")).to_be_disabled()
@@ -2726,9 +2726,9 @@ def test_ui_hyper_toggle_and_create(page, server):
     expect(page.locator("#btn-viewmode")).to_be_enabled()
     # Переключение в вид гиперграфа: группы видны в статусе.
     page.click("#btn-viewmode")
-    expect(page.locator("#btn-viewmode")).to_have_text("Гиперграф")
+    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "hyper"
-    expect(page.locator("#status")).to_contain_text("Группы:")
+    expect(page.locator("#status")).to_contain_text("Groups:")
     # Замораживаем layout: иначе узлы дрейфуют между замером координат и кликом.
     _open_settings(page)
     page.uncheck("#set-physics")
@@ -2736,7 +2736,7 @@ def test_ui_hyper_toggle_and_create(page, server):
     page.click("#sidebar-close")
     # Создание через API видно в статусе.
     _post_json("/api/graph/hyperedges", {"id": "ui-team", "label": "UI-team", "members": ["Obsidian", "Vault"]})
-    expect(page.locator("#status")).to_contain_text("Гиперрёбра: 1")
+    expect(page.locator("#status")).to_contain_text("Hyperedges: 1")
     page.wait_for_timeout(300)
     # Создание гиперребра из уже выделенных узлов (выделение сделано в 3D):
     # авто-ID, без диалога.
@@ -2745,7 +2745,7 @@ def test_ui_hyper_toggle_and_create(page, server):
     expect(page.locator("#ctx-hyper")).to_be_enabled()
     page.click("#ctx-hyper")
     expect(page.locator("#edge-modal")).to_be_hidden()
-    expect(page.locator("#status")).to_contain_text("Гиперрёбра: 2")
+    expect(page.locator("#status")).to_contain_text("Hyperedges: 2")
     # По умолчанию группы в гипер-виде не рисуются областями.
     assert (
         page.evaluate(
@@ -2784,13 +2784,13 @@ def test_ui_hyper_toggle_and_create(page, server):
     # Возврат к обычному виду.
     _show_toolbar(page)
     page.click("#btn-viewmode")
-    expect(page.locator("#btn-viewmode")).to_have_text("Граф")
+    expect(page.locator("#btn-viewmode")).to_have_text("Graph")
     # Уход в 3D из гипер-вида сбрасывает вид на обычный.
     page.click("#btn-viewmode")
-    expect(page.locator("#btn-viewmode")).to_have_text("Гиперграф")
+    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("3D")
-    expect(page.locator("#btn-viewmode")).to_have_text("Граф")
+    expect(page.locator("#btn-viewmode")).to_have_text("Graph")
     expect(page.locator("#btn-viewmode")).to_be_disabled()
     assert page.evaluate("() => window.__graphEye.getSettings().viewMode") == "graph"
 
@@ -2975,13 +2975,13 @@ def test_ui_hyperedge_toggle_updates_inspector_and_3d(page, server):
     page.mouse.click(pt["x"], pt["y"])
     _show_toolbar(page)
     page.click("#btn-sidebar")
-    expect(page.locator("#panel-inspector")).to_contain_text("Узел")
+    expect(page.locator("#panel-inspector")).to_contain_text("Node")
     page.check("[data-insp-hyper]")
     page.wait_for_function(
         "() => { const n = window.__graphEye.getData().nodes.find(x => x.id === 'Python'); return !!(n && n.hyper); }",
         timeout=5000,
     )
-    expect(page.locator("#panel-inspector")).to_contain_text("Гиперребро")
+    expect(page.locator("#panel-inspector")).to_contain_text("Hyperedge")
     state = page.evaluate(
         """() => {
             const n = window.__graphEye.getView3d().nodes.find(x => x.id === 'Python');
@@ -3008,7 +3008,7 @@ def test_ui_hyperedge_custom_id_via_dialog(page, server):
 
     page.fill("#edge-hyper-id", "Obsidian")
     expect(page.locator("#edge-ok")).to_be_disabled()
-    expect(page.locator("#edge-hint")).to_contain_text("уже существует")
+    expect(page.locator("#edge-hint")).to_contain_text("already exists")
 
     page.fill("#edge-hyper-id", "team-ui")
     expect(page.locator("#edge-ok")).to_be_enabled()
@@ -3026,7 +3026,7 @@ def test_ui_hyper_normal_edge_click(page, server):
     page.click("#btn-mode")
     expect(page.locator("#btn-mode")).to_have_text("2D")
     page.click("#btn-viewmode")
-    expect(page.locator("#btn-viewmode")).to_have_text("Гиперграф")
+    expect(page.locator("#btn-viewmode")).to_have_text("Hypergraph")
     _show_toolbar(page)
     _open_settings(page)
     page.click("#set-physics")
@@ -3122,7 +3122,7 @@ def test_ui_curved_edge_click_2d(page, server):
     page.wait_for_timeout(150)
     page.mouse.click(pt["x"], pt["y"])
     page.wait_for_function("() => window.__graphEye.getSelection().links.length === 1", timeout=5000)
-    expect(page.locator("#status")).to_contain_text("выбрана связь")
+    expect(page.locator("#status")).to_contain_text("edge selected — RMB: actions, Delete: delete")
 
 
 def test_ui_layout_menu_dimension_badges(page, server):
@@ -3692,7 +3692,7 @@ def test_ui_multigraph_parallel_edges_have_distinct_keys(page, multigraph_server
     assert sel["source"] == "a" and sel["target"] == "b" and sel["key"] == "1"
 
     page.click("#tab-inspector")
-    expect(page.locator("#panel-inspector")).to_contain_text("Ключ")
+    expect(page.locator("#panel-inspector")).to_contain_text("Key:")
     page.fill("#insp-weight", "7")
     page.press("#insp-weight", "Tab")
     page.wait_for_function(
