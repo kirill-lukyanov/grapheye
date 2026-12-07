@@ -38,6 +38,12 @@ grapheye = "grapheye.cli:main"
 [project.optional-dependencies]
 image = ["playwright>=1.40"]
 
+[project.urls]
+Homepage = "https://github.com/kirill-lukyanov/grapheye"
+Repository = "https://github.com/kirill-lukyanov/grapheye"
+Issues = "https://github.com/kirill-lukyanov/grapheye/issues"
+Documentation = "https://github.com/kirill-lukyanov/grapheye/blob/main/docs/api.md"
+
 [tool.setuptools]
 packages = ["grapheye"]
 include-package-data = false

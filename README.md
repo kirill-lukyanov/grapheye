@@ -68,7 +68,9 @@ A layout is computed via networkx and written into node `x`/`y`/`z` attributes â
 
 Edits from the window apply instantly. Code changes (`G.add_edge(...)` in a neighboring cell) are noticed by the server itself: while the editor is open, the graph revision is re-checked every 3 s and broadcast to SSE subscribers, and in Jupyter `show()` additionally installs a `post_run_cell` hook â€” changes appear right after cell execution.
 
-[Watch the reactivity demo (video)](https://github.com/kirill-lukyanov/grapheye/blob/main/assets/reactivity.mp4)
+[Watch the reactivity demo (video)](https://github.com/user-attachments/assets/5a6d6911-7da7-4d1a-a3db-20ddc1771f2b)
+
+[Watch the reactivity demo (video)](https://github.com/user-attachments/assets/6832439b-cf88-4416-98d5-6b0d6fa77980)
 
 See example: [`demo/reactivity.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/reactivity.ipynb).
 
