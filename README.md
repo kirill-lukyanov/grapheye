@@ -54,11 +54,17 @@ A hyperedge is a node with `hyperedge=True`; links to members are plain edges fr
 
 ### Layouts
 
-![Layouts: spring, kamada-kawai](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/spring_kamada-kawai.png)
-
 ![Layouts: circle, hierarchy](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/circle_hierarchy.png)
 
+![Layouts: group, grid](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/group_grid.png)
+
 ![Layouts: spectral, shells](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/spectral_shells.png)
+
+![Layouts: sphere, spiral](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/sphere_spiral.png)
+
+![Layouts: spring, kamada-kawai](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/spring_kamada-kawai.png)
+
+![Layouts: planar](https://raw.githubusercontent.com/kirill-lukyanov/grapheye/main/assets/layouts/planar.png)
 
 Full gallery: [`demo/layouts.ipynb`](https://github.com/kirill-lukyanov/grapheye/blob/main/demo/layouts.ipynb) (circle, grid, hierarchy, by group, sphere, spiral, spring, kamada-kawai, spectral, shells, planar).
 
