@@ -3208,9 +3208,7 @@ def test_ui_layout_menu_circle(page, server):
     expect(page.locator("#layout-menu")).to_be_visible()
     page.click('#layout-menu button[data-layout="circle"]')
     expect(page.locator("#layout-menu")).to_be_hidden()
-    _settle(page)
-    # Плавный переход раскладки может ещё дорисовываться, когда Obsidian уже стоит.
-    page.wait_for_timeout(400)
+    _wait_circle(page)
     assert page.evaluate("() => window.__graphEye.getSettings().physics") is False
     radii = page.evaluate(
         """() => {
@@ -3236,6 +3234,38 @@ def _circle_radii_js():
         const cx = sx / plain.length, cy = sy / plain.length;
         return plain.map((n) => Math.hypot(n.x - cx, n.y - cy));
     }"""
+
+
+def _wait_circle(page, timeout=15000):
+    """Дождаться конца circle-tween: _settle смотрит только на Obsidian и
+    возвращается раньше времени (до старта или в середине анимации 600 мс),
+    отсюда флаки. Ждём прямо целевое состояние — малый разброс радиусов."""
+    page.wait_for_function(
+        """() => {
+            const g = window.__graphEye;
+            if (!g) return false;
+            const v = g.getView3d();
+            if (!v || !v.nodes || v.nodes.length < 4) return false;
+            const plain = v.nodes.filter((n) => !n.__isHyper);
+            if (plain.length < 4) return false;
+            let sx = 0, sy = 0;
+            for (const n of plain) {
+                if (!isFinite(n.x) || !isFinite(n.y)) return false;
+                sx += n.x; sy += n.y;
+            }
+            const cx = sx / plain.length, cy = sy / plain.length;
+            let mn = Infinity, mx = -Infinity;
+            for (const n of plain) {
+                const r = Math.hypot(n.x - cx, n.y - cy);
+                if (r < mn) mn = r;
+                if (r > mx) mx = r;
+            }
+            return (mx - mn) < mx * 0.05 + 1e-6;
+        }""",
+        timeout=timeout,
+    )
+    # Дать последнему кадру tween отрисоваться и синкнуть 3D-меши.
+    page.wait_for_timeout(200)
 
 
 def _hyper_layout_js(hub_id):
@@ -3392,7 +3422,8 @@ def test_ui_layout_moves_frozen_nodes(page, server):
     )
     page.click("#btn-layout")
     page.click('#layout-menu button[data-layout="circle"]')
-    _settle(page)
+    expect(page.locator("#layout-menu")).to_be_hidden()
+    _wait_circle(page)
     radii = page.evaluate(_circle_radii_js())
     assert len(radii) > 3
     spread = max(radii) - min(radii)
@@ -3446,7 +3477,8 @@ def test_ui_clear_positions_unlocks_local_layout(page, server):
     # Без очистки этот узел остался бы на (500, 500) и выбился из круга.
     page.click("#btn-layout")
     page.click('#layout-menu button[data-layout="circle"]')
-    _settle(page)
+    expect(page.locator("#layout-menu")).to_be_hidden()
+    _wait_circle(page)
     radii = page.evaluate(_circle_radii_js())
     assert len(radii) > 3
     spread = max(radii) - min(radii)
